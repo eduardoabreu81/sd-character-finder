@@ -6,6 +6,7 @@
 
 [![SD WebUI](https://img.shields.io/badge/SD_WebUI-A1111%20%7C%20Forge-blue)](https://github.com/AUTOMATIC1111/stable-diffusion-webui)
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
+[![Version](https://img.shields.io/badge/Version-0.7.1-brightgreen)](https://github.com/eduardoabreu81/sd-character-finder)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 > **Extension for [Stable Diffusion WebUI](https://github.com/AUTOMATIC1111/stable-diffusion-webui) and [Forge](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)**
@@ -100,6 +101,12 @@ validation on later updates.
 
 ## 🆕 What's New
 
+### v0.7.1 — Python 3.12+ and MIT License
+
+- **No more warning on Python 3.12+** - the Artist tab no longer prints a `SyntaxWarning` about `\(` when the WebUI starts
+- **MIT LICENSE file** added to the repository
+- **The banner shows the current catalogue** - 39,000+ characters and 19,800+ artist styles. The catalogue itself is unchanged and still downloads from the v0.7.0 release
+
 ### v0.7.0 — Canonical Character Catalogue v2
 - **🧬 MAJOR UPDATE — Canonical Catalogue!** Characters are no longer flat rows per source. **39,006 canonical characters** across 39,007 variations now hold **59,508 immutable source representations**, so one character carries its Danbooru, e621, and AnimaDex prompts side by side.
 - **Source-Faithful Prompts** ⭐ — Every representation keeps its own prompt, trigger, image, rank, and URL. Switching source never rewrites punctuation or escaping.
@@ -134,6 +141,12 @@ validation on later updates.
 ---
 
 ## 📖 Changelog
+
+### v0.7.1 — Python 3.12+ and MIT License
+
+- **No more warning on Python 3.12+** - the Artist tab no longer prints a `SyntaxWarning` about `\(` when the WebUI starts
+- **MIT LICENSE file** added to the repository
+- **The banner shows the current catalogue** - 39,000+ characters and 19,800+ artist styles. The catalogue itself is unchanged and still downloads from the v0.7.0 release
 
 ### v0.7.0 — Canonical Character Catalogue v2
 - **New Catalogue** — `data/catalog/characters-v2.db` (schema v5) with canonical characters, variations, and per-source representations. The legacy `data/characters.db` is never opened at runtime and is removed after the first restart.
