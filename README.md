@@ -6,7 +6,7 @@
 
 [![SD WebUI](https://img.shields.io/badge/SD_WebUI-A1111%20%7C%20Forge-blue)](https://github.com/AUTOMATIC1111/stable-diffusion-webui)
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
-[![Version](https://img.shields.io/badge/Version-0.8.0-brightgreen)](https://github.com/eduardoabreu81/sd-character-finder)
+[![Version](https://img.shields.io/badge/Version-0.8.1-brightgreen)](https://github.com/eduardoabreu81/sd-character-finder)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 > **Extension for [Stable Diffusion WebUI](https://github.com/AUTOMATIC1111/stable-diffusion-webui) and [Forge](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)**
@@ -101,6 +101,11 @@ validation on later updates.
 
 ## 🆕 What's New
 
+### v0.8.1 — Status and List Fixes
+
+- **Status stays clear after a search** - it showed the wildcard name of the first result (e.g. *frieren*); that name now fills **Wildcard name (.txt)** under Advanced, as when you pick a character
+- **The list starts at the top after a new search** - a short list after a long, scrolled one opened scrolled down, hiding its first results; the same for a new page and the Recent and Favorites lists
+
 ### v0.8.0 — New Layout and an Extra Networks Tab
 
 - **List, card and picture side by side** - the results stay on the left, the character card in the middle and the picture on the right, kept in view while the page scrolls; no more scrolling down past the whole list to see who you picked, and back up to pick another
@@ -149,6 +154,11 @@ validation on later updates.
 ---
 
 ## 📖 Changelog
+
+### v0.8.1 — Status and List Fixes
+
+- **Status stays clear after a search** - it showed the wildcard name of the first result (e.g. *frieren*); that name now fills **Wildcard name (.txt)** under Advanced, as when you pick a character
+- **The list starts at the top after a new search** - a short list after a long, scrolled one opened scrolled down, hiding its first results; the same for a new page and the Recent and Favorites lists
 
 ### v0.8.0 — New Layout and an Extra Networks Tab
 
