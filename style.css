@@ -2,28 +2,249 @@
     padding: 8px 4px;
 }
 
-#sdcf_main_blocks #sdcf_character_search_controls {
+/* ---- layout: the list | the card | the picture (Characters and Artists) ----
+   wide screens: three columns, the picture kept in view while the page scrolls;
+   medium (up to 1200px): the list, and beside it the picture above the card;
+   phones (up to 767px): the list, and on a tap the picture and the card (javascript/sdcf_layout.js) */
+.sdcf-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.2fr) minmax(0, 0.9fr);
+    grid-template-areas: "list card image";
+    gap: 14px;
+    align-items: start;
+}
+
+.sdcf-layout > .sdcf-col-list { grid-area: list; }
+.sdcf-layout > .sdcf-col-card { grid-area: card; }
+
+.sdcf-layout > .sdcf-col-image {
+    grid-area: image;
+    position: sticky;
+    top: 8px;
+}
+
+.sdcf-searchbar {
+    flex-wrap: nowrap !important;
+    align-items: stretch;
+    gap: 6px;
+}
+
+.sdcf-pager {
+    flex-wrap: nowrap !important;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.sdcf-pager > button {
+    flex: 0 0 40px !important;
+}
+
+.sdcf-pager > .form {
+    flex: 0 0 64px !important;
+    min-width: 0 !important;
+}
+
+.sdcf-pager > .block {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+}
+
+/* the list: name and series; the source and rank columns stay in the data, out of sight */
+.sdcf-list-df table th:nth-child(n+3),
+.sdcf-list-df table td:nth-child(n+3) {
+    display: none;
+}
+
+.sdcf-list-df table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed !important;
+}
+
+.sdcf-list-df table th:nth-child(1),
+.sdcf-list-df table td:nth-child(1) {
+    width: 48% !important;
+}
+
+.sdcf-list-df table th,
+.sdcf-list-df table td {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* the gallery in the list column: as many cards per row as fit */
+.sdcf-col-list .sdcf-char-gallery .civmodellist {
+    grid-template-columns: repeat(auto-fill, minmax(min(112px, 100%), 1fr)) !important;
     gap: 8px;
 }
 
-#sdcf_main_blocks #sdcf_character_filter_controls {
-    align-items: flex-end;
+.sdcf-col-list .sdcf-artist-gallery .civmodellist {
+    grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)) !important;
+}
+
+/* the card: the name as its title, the work under it */
+.sdcf-card-head {
+    flex-wrap: nowrap !important;
+    align-items: center;
+}
+
+.sdcf-card-head > .form,
+.sdcf-card-head > .block {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+}
+
+.sdcf-card-head > button {
+    flex: 0 0 auto !important;
+    width: auto !important;
+}
+
+.sdcf-card-head .block,
+.sdcf-col-card #sdcf_char_series_out {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+#sdcf_char_name textarea,
+#sdcf_artist_name textarea,
+#sdcf_char_series_out textarea {
+    resize: none;
+}
+
+#sdcf_char_name textarea,
+#sdcf_artist_name textarea {
+    font-size: 20px;
+    font-weight: 600;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    padding-left: 0;
+}
+
+#sdcf_char_series_out textarea {
+    font-size: 13px;
+    color: var(--body-text-color-subdued);
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+    min-height: 0;
+}
+
+.sdcf-secondary-actions {
+    gap: 6px;
+}
+
+.sdcf-status textarea {
+    font-size: 12px;
+    min-height: 0;
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+
+/* the back and step buttons: on phones only */
+.sdcf-mobile-nav-wrap {
+    display: none !important;
+}
+
+.sdcf-mobile-nav {
+    display: flex;
+    align-items: center;
     gap: 8px;
 }
 
-#sdcf_main_blocks #sdcf_character_search_controls > div,
-#sdcf_main_blocks #sdcf_character_filter_controls > div {
-    box-sizing: border-box;
+.sdcf-mobile-nav button {
+    border: none;
+    background: transparent;
+    color: var(--link-text-color, var(--color-accent));
+    font-size: 15px;
+    padding: 6px 4px;
+    cursor: pointer;
 }
 
-#sdcf_main_blocks #sdcf_source_favorites_group {
-    align-items: flex-end;
-    gap: 12px;
+.sdcf-mobile-nav .sdcf-step {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
 }
 
-#sdcf_main_blocks #sdcf_source_favorites_group #sdcf_favorites_only_chk {
-    margin-top: 15px;
-    min-height: 32px;
+.sdcf-mobile-nav .sdcf-step button {
+    font-size: 22px;
+    line-height: 1;
+    padding: 2px 10px;
+}
+
+@media (max-width: 1200px) {
+    .sdcf-layout {
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+        grid-template-areas:
+            "list image"
+            "list card";
+    }
+
+    .sdcf-layout > .sdcf-col-image {
+        position: static;
+    }
+}
+
+@media (max-width: 767px) {
+    .sdcf-layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "list" "image" "card";
+    }
+
+    /* with the script running: the list, or (sdcf-show-card) the picture and the card */
+    .sdcf-layout.sdcf-mobile-ready:not(.sdcf-show-card) > .sdcf-col-card,
+    .sdcf-layout.sdcf-mobile-ready:not(.sdcf-show-card) > .sdcf-col-image,
+    .sdcf-layout.sdcf-mobile-ready.sdcf-show-card > .sdcf-col-list {
+        display: none !important;
+    }
+
+    .sdcf-layout.sdcf-mobile-ready.sdcf-show-card {
+        grid-template-areas: "image" "card";
+    }
+
+    .sdcf-layout.sdcf-mobile-ready .sdcf-mobile-nav-wrap {
+        display: block !important;
+    }
+
+    #sdcf_char_preview .sdcf-preview-image,
+    #sdcf_char_preview .sdcf-preview-wrap,
+    #sdcf_char_preview .sdcf-preview-empty {
+        height: 340px;
+        min-height: 340px;
+    }
+
+    /* Send and Add stay at the bottom of the screen while the card scrolls */
+    .sdcf-layout.sdcf-show-card .sdcf-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        flex-wrap: nowrap !important;
+        gap: 8px;
+        padding: 8px 0;
+        background: var(--background-fill-primary) !important;
+        border-top: 1px solid var(--border-color-primary);
+    }
+
+    .sdcf-layout .sdcf-actions > button {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+    }
+
+    .sdcf-card-head > button {
+        flex: 0 0 auto !important;
+        min-width: 0 !important;
+    }
+
+    .sdcf-list-df table th:nth-child(1),
+    .sdcf-list-df table td:nth-child(1) {
+        width: 56% !important;
+    }
 }
 
 #sdcf_char_preview .sdcf-preview-wrap {
@@ -750,4 +971,18 @@
     font-size: 12px;
     color: var(--body-text-color-subdued);
     margin-top: 4px;
+}
+
+/* ---- Extra Networks (Settings > SD Character Finder > Where the Character Finder is) ----
+   the Character Finder tab is an empty Extra Networks page: no cards, no search or sort of its own; the UI moves in */
+#txt2img_character_finder_cards_html,
+#img2img_character_finder_cards_html,
+#txt2img_character_finder_controls,
+#img2img_character_finder_controls {
+    display: none !important;
+}
+
+#txt2img_character_finder #sdcf_root,
+#img2img_character_finder #sdcf_root {
+    padding-top: 4px;
 }

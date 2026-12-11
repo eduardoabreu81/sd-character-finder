@@ -15,6 +15,29 @@ if _ext_dir not in sys.path:
 try:
     from modules import script_callbacks, shared
 
+    from wildcard_creator import layout
+
+    def on_before_ui():
+        # Extra Networks: an empty "Character Finder" page next to Lora, which the UI moves into in the browser
+        # (javascript/sdcf_layout.js), as Forge Neo's JSON Builder and Regional Boxes make theirs
+        if not layout.in_extra_networks():
+            return
+        from modules.ui_extra_networks import ExtraNetworksPage, register_page
+
+        class CharacterFinderPage(ExtraNetworksPage):
+            """The Character Finder tab of Extra Networks: no cards, only the place the UI moves into."""
+
+            def __init__(self):
+                super().__init__("Character Finder")
+
+            def create_item(self, *args, **kwargs):
+                return
+
+            def list_items(self):
+                return []
+
+        register_page(CharacterFinderPage())
+
     def on_ui_tabs():
         from wildcard_creator.ui import _build_characters_content
         from wildcard_creator.artist_tab import build_artist_tab
@@ -33,16 +56,33 @@ try:
         with gr.Blocks(elem_id="sdcf_main_blocks") as main_blocks:
             if css_content:
                 gr.HTML(f"<style>{css_content}</style>")
-            with gr.Tabs():
-                with gr.Tab("Characters", id="tab_characters"):
-                    _build_characters_content()
-                with gr.Tab("Artists", id="tab_artists"):
-                    build_artist_tab()
+            # sdcf_root is what moves into Extra Networks; data-layout tells javascript/sdcf_layout.js where it goes
+            with gr.Column(elem_id="sdcf_root"):
+                gr.HTML(f'<div id="sdcf_layout" data-layout="{"extra_networks" if layout.in_extra_networks() else "tab"}"></div>',
+                        elem_classes=["sdcf-layout-marker"])
+                with gr.Tabs():
+                    with gr.Tab("Characters", id="tab_characters"):
+                        _build_characters_content()
+                    with gr.Tab("Artists", id="tab_artists"):
+                        build_artist_tab()
         
         return [(main_blocks, "SD Character Finder", "sd_character_finder")]
 
     def on_ui_settings():
         section = ("sd_character_finder", "SD Character Finder")
+        shared.opts.add_option(
+            layout.OPTION,
+            shared.OptionInfo(
+                layout.LAYOUTS[0],
+                "Where the Character Finder is",
+                gr.Radio,
+                {"choices": layout.LAYOUTS},
+                section=section,
+            ).info(
+                "Own tab: a tab of its own, as before. Extra Networks: a Character Finder tab next to Lora in txt2img "
+                "and img2img, where Send and Add write to that tab's prompt"
+            ).needs_reload_ui(),
+        )
         shared.opts.add_option(
             "sdcf_danbooru_login",
             shared.OptionInfo(
@@ -230,6 +270,7 @@ try:
             ),
         )
 
+    script_callbacks.on_before_ui(on_before_ui)
     script_callbacks.on_ui_tabs(on_ui_tabs)
     script_callbacks.on_ui_settings(on_ui_settings)
 

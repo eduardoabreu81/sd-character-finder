@@ -321,6 +321,12 @@ validation on later updates.
 - **Favorites for artists** — Save your favorite art styles for quick access, separate from character favorites
 - Separate pagination, thumbnail size, and column settings for the Artists gallery
 
+### 🧭 Layout and Placement *(NEW in v0.8.0)*
+- **List, card and picture side by side** — the results stay on the left while you look through characters, the picture on the right stays in view as the page scrolls ⭐
+- **Fits the screen** — three columns on a wide screen; the list beside the picture and the card on a medium one; on a phone, the list, then a tap opens the picture and the card, with **Send** and **Add** fixed at the bottom, **← Results** back to the list and **‹ ›** to the previous or next character
+- **Your choice of place** — Settings → SD Character Finder → *Where the Character Finder is*: **Own tab** (default) or **Extra Networks**, a **Character Finder** tab next to Lora and JSON Builder in txt2img and img2img, where Send and Add write to that tab's prompt
+- Filters, extra Danbooru tags and the advanced options (lookup tag, wildcard export) stay folded until you need them
+
 ### 🖼️ Character Info & Preview
 - View high-quality character thumbnails instantly (with color-coded Source Badges).
 - Stable visual card grid in **Gallery View** with responsive layout (desktop and mobile).
@@ -332,8 +338,8 @@ validation on later updates.
 - Clean, translation-ready interface integrating straight into A1111/Forge standard inputs.
 
 ### 🚀 One-Click Prompting
-- **Send to Generate** — Instantly replaces your current `txt2img` prompt and **automatically switches you to the tab**.
-- **Add to txt2img** — Intelligently appends tags to your *existing* prompt ⭐
+- **Send to Generate** — Instantly replaces your current `txt2img` prompt and **automatically switches you to the tab** (in the Extra Networks tab: the prompt of the tab you are in, without switching).
+- **Add to txt2img** (**Add to prompt** in the Extra Networks tab) — Intelligently appends tags to your *existing* prompt ⭐
 - **Smart Deduplication** — Automatically removes duplicate words when enabled in Settings
 - Supports both **Character tags** and **Artist style tags** seamlessly
 
@@ -389,10 +395,10 @@ edits are stored per representation source in `data/user_overrides_v2.json`.
 
 ## 🚀 Quick Start
 
-1. Go to the new **Characters** tab in your WebUI.
+1. Go to the **SD Character Finder** tab in your WebUI (or the **Character Finder** tab of Extra Networks, if you picked it in Settings), then **Characters**.
 2. Type a character name or tag (e.g., miku, saber, blue hair), or pick a series from the **Series Dropdown** (e.g., Arknights).
 3. Click **🔍 Search**.
-4. Click on any character card to see their preview and tags.
+4. Click a character in the list to see their picture and tags beside it.
 5. Click **➡️ Send to Generate** or **➕ Add to txt2img** to instantly fill your prompt!
 
 ### 🎨 Discovering Artist Styles

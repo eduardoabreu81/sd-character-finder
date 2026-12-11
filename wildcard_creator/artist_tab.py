@@ -24,6 +24,7 @@ import gradio as gr
 import requests
 
 from wildcard_creator.artist_db import get_artist_db
+from wildcard_creator import layout
 from wildcard_creator.artist_favorites import get_artist_favorites_db
 
 logger = logging.getLogger(__name__)
@@ -310,90 +311,106 @@ def build_artist_tab():
     artist_fav_state = gr.State([])
     artist_selected_id_state = gr.State(None)
 
-    # -- Search row --
-    with gr.Row():
-        artist_search = gr.Textbox(
-            label="Search Artists",
-            placeholder="e.g. hammer, ebifurya...",
-            lines=1,
-            elem_id="sdcf_artist_search",
-        )
-        artist_source_filter = gr.Dropdown(
-            label="Source",
-            choices=["all", "danbooru", "e621", "anima"],
-            value="all",
-            elem_id="sdcf_artist_source",
-        )
-        btn_artist_search = gr.Button("🔍 Search", variant="primary")
-        btn_artist_clear = gr.Button("🗑️ Clear")
+    # Layout: the list | the artist card | the picture, as in the Characters tab (style.css, sdcf_layout.js)
+    with gr.Row(elem_id="sdcf_artist_layout", elem_classes=["sdcf-layout"]):
+        with gr.Column(min_width=0, elem_classes=["sdcf-col-list"]):
+            # -- Search row --
+            with gr.Row(elem_classes=["sdcf-searchbar"]):
+                artist_search = gr.Textbox(
+                    label="Search Artists",
+                    show_label=False,
+                    placeholder="Search artists: hammer, ebifurya...",
+                    lines=1,
+                    scale=4,
+                    elem_id="sdcf_artist_search",
+                )
+                btn_artist_search = gr.Button("🔍 Search", variant="primary", scale=1, min_width=90)
+            with gr.Accordion("Filters", open=False, elem_classes=["sdcf-filters"]):
+                artist_source_filter = gr.Dropdown(
+                    label="Source",
+                    choices=["all", "danbooru", "e621", "anima"],
+                    value="all",
+                    elem_id="sdcf_artist_source",
+                )
+                btn_artist_clear = gr.Button("🗑️ Clear", size="sm")
 
-    # -- Results area with Search + Favorites tabs --
-    with gr.Tabs():
-        with gr.Tab("🔍 Search Results", id="tab_artist_search"):
-            artist_gallery = gr.HTML(
-                value="<div id='sdcf_artist_gallery_html' class='sdcf-char-gallery sdcf-artist-gallery'><div class='civmodellist'></div></div>",
-                label="Artists",
-                elem_id="sdcf_artist_gallery_html",
-            )
-            artist_gallery_click_idx = gr.Textbox(value="-1", visible=False, elem_id="sdcf_artist_gallery_click_idx")
-            # Hidden button for reliable click event (Gradio 4 compatible)
-            btn_artist_hidden_click = gr.Button("Select Artist", visible=False, elem_id="sdcf_artist_hidden_click")
+            # -- Results area with Search + Favorites tabs --
+            with gr.Tabs(elem_classes=["sdcf-result-tabs"]):
+                with gr.Tab("🔍 Results", id="tab_artist_search"):
+                    artist_gallery = gr.HTML(
+                        value="<div id='sdcf_artist_gallery_html' class='sdcf-char-gallery sdcf-artist-gallery'><div class='civmodellist'></div></div>",
+                        label="Artists",
+                        elem_id="sdcf_artist_gallery_html",
+                    )
+                    artist_gallery_click_idx = gr.Textbox(value="-1", visible=False, elem_id="sdcf_artist_gallery_click_idx")
+                    # Hidden button for reliable click event (Gradio 4 compatible)
+                    btn_artist_hidden_click = gr.Button("Select Artist", visible=False, elem_id="sdcf_artist_hidden_click")
 
-            # -- Pagination --
-            with gr.Row():
-                with gr.Column(scale=4):
-                    pass
-                with gr.Column(scale=1, min_width=100):
-                    btn_artist_prev = gr.Button("◀ Prev", interactive=True)
-                with gr.Column(scale=1, min_width=120):
-                    with gr.Row():
+                    # -- Pagination --
+                    with gr.Row(elem_classes=["sdcf-pager"]):
+                        btn_artist_prev = gr.Button("◀", interactive=True, size="sm", min_width=40)
                         artist_page_jump = gr.Number(value=1, label="Page", precision=0, show_label=False, min_width=50)
-                    artist_page_indicator = gr.Markdown("<div style='text-align: center; margin-top: 8px;'>Page 1 of 1</div>")
-                with gr.Column(scale=1, min_width=100):
-                    btn_artist_next = gr.Button("Next ▶", interactive=True)
+                        artist_page_indicator = gr.Markdown("<div style='text-align: center; margin-top: 8px;'>Page 1 of 1</div>")
+                        btn_artist_next = gr.Button("▶", interactive=True, size="sm", min_width=40)
 
-        with gr.Tab("❤️ Favorites", id="tab_artist_favorites"):
-            btn_refresh_artist_favs = gr.Button("↻ Refresh Favorites", visible=True, elem_id="sdcf_artist_fav_refresh_btn", elem_classes=["sdcf-hidden-trigger"])
-            with gr.Tabs():
-                with gr.Tab("List View", id="tab_artist_fav_list"):
-                    artist_fav_results_df = gr.Dataframe(
-                        headers=["name", "tag", "source", "rank"],
-                        datatype=["str", "str", "str", "number"],
-                        value=[],
-                        interactive=False,
-                        wrap=False,
-                        line_breaks=False,
-                        height=600,
-                        row_count=(30, "fixed"),
-                    )
-                with gr.Tab("Gallery View", id="tab_artist_fav_gallery"):
-                    artist_fav_html = gr.HTML(
-                        value="<div id='sdcf_artist_fav_gallery_html' class='sdcf-char-gallery sdcf-artist-gallery'><div class='civmodellist'></div></div>",
-                        elem_id="sdcf_artist_fav_gallery_html",
-                    )
-            artist_fav_select_idx = gr.Textbox(value="-1", visible=False, elem_id="sdcf_artist_fav_select_idx")
-            btn_artist_fav_hidden_click = gr.Button("Select Favorite Artist", visible=False, elem_id="sdcf_artist_fav_hidden_click")
+                with gr.Tab("❤️ Favorites", id="tab_artist_favorites"):
+                    btn_refresh_artist_favs = gr.Button("↻ Refresh Favorites", visible=True, elem_id="sdcf_artist_fav_refresh_btn", elem_classes=["sdcf-hidden-trigger"])
+                    with gr.Tabs(elem_classes=["sdcf-view-tabs"]):
+                        with gr.Tab("List", id="tab_artist_fav_list"):
+                            artist_fav_results_df = gr.Dataframe(
+                                headers=["name", "tag", "source", "rank"],
+                                datatype=["str", "str", "str", "number"],
+                                value=[],
+                                show_label=False,
+                                interactive=False,
+                                wrap=False,
+                                line_breaks=False,
+                                height=600,
+                                row_count=(30, "fixed"),
+                                elem_classes=["sdcf-list-df"],
+                            )
+                        with gr.Tab("Gallery", id="tab_artist_fav_gallery"):
+                            artist_fav_html = gr.HTML(
+                                value="<div id='sdcf_artist_fav_gallery_html' class='sdcf-char-gallery sdcf-artist-gallery'><div class='civmodellist'></div></div>",
+                                elem_id="sdcf_artist_fav_gallery_html",
+                            )
+                    artist_fav_select_idx = gr.Textbox(value="-1", visible=False, elem_id="sdcf_artist_fav_select_idx")
+                    btn_artist_fav_hidden_click = gr.Button("Select Favorite Artist", visible=False, elem_id="sdcf_artist_fav_hidden_click")
 
-    gr.Markdown("---\n*Click an artist card above to load details.*")
-
-    # -- Artist detail panel --
-    with gr.Row():
-        with gr.Column(scale=2):
-            artist_name_out = gr.Textbox(label="Artist", interactive=False, lines=1)
+        # -- Artist detail panel --
+        with gr.Column(min_width=0, elem_classes=["sdcf-col-card"]):
+            with gr.Row(elem_classes=["sdcf-card-head"]):
+                artist_name_out = gr.Textbox(
+                    label="Artist",
+                    show_label=False,
+                    placeholder="Pick an artist from the list",
+                    interactive=False,
+                    lines=1,
+                    scale=4,
+                    elem_id="sdcf_artist_name",
+                )
+                btn_artist_favorite = gr.Button("🤍 Favorite", size="sm", scale=1, min_width=96)
             artist_tag_out = gr.Textbox(
                 label="Tag for prompt",
                 lines=1,
                 interactive=True,
                 elem_id="sdcf_artist_tag_out",
             )
-            with gr.Row():
-                btn_artist_add = gr.Button("➕ Add to txt2img", size="lg")
+            with gr.Row(elem_classes=["sdcf-actions"]):
+                btn_artist_add = gr.Button(f"➕ Add to {layout.target()}", variant="primary", size="lg")
                 btn_artist_copy = gr.Button("📋 Copy Tag", size="lg")
-            with gr.Row():
-                btn_artist_favorite = gr.Button("🤍 Favorite", size="lg")
-            artist_status = gr.Textbox(visible=True, interactive=False, label="Status")
+            artist_status = gr.Textbox(visible=True, interactive=False, show_label=False, label="Status",
+                                       elem_classes=["sdcf-status"])
 
-        with gr.Column(scale=1, min_width=360):
+        with gr.Column(min_width=0, elem_classes=["sdcf-col-image"]):
+            gr.HTML(
+                "<div class='sdcf-mobile-nav'>"
+                "<button type='button' class='sdcf-back'>← Results</button>"
+                "<span class='sdcf-step'><button type='button' class='sdcf-prev' aria-label='Previous artist'>‹</button>"
+                "<button type='button' class='sdcf-next' aria-label='Next artist'>›</button></span>"
+                "</div>",
+                elem_classes=["sdcf-mobile-nav-wrap"],
+            )
             artist_preview = gr.HTML(
                 value="<div class='sdcf-preview-empty'>No artist selected</div>",
                 label="Preview",
@@ -572,7 +589,7 @@ def build_artist_tab():
     def do_artist_add(tag):
         if not tag:
             return gr.update(value="⚠️ No tag to add")
-        return gr.update(value="✅ Added to txt2img")
+        return gr.update(value=f"✅ Added to {layout.target()}")
 
     def do_artist_copy(tag):
         if not tag:
@@ -667,7 +684,7 @@ def build_artist_tab():
         inputs=[artist_tag_out],
         outputs=[artist_status],
         **get_js_kw("""(tag) => {
-            const promptEl = gradioApp().querySelector('#txt2img_prompt textarea');
+            const promptEl = (window.sdcfPromptField ? window.sdcfPromptField() : gradioApp().querySelector('#txt2img_prompt textarea'));
             if (promptEl && tag) {
                 const current = promptEl.value || '';
                 const trimmed = current.trim();

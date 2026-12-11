@@ -34,6 +34,7 @@ from wildcard_creator.catalog_health import (
     validate_catalog,
 )
 from wildcard_creator.character_db import get_character_db
+from wildcard_creator import layout
 from wildcard_creator.danbooru import DanbooruDB
 from wildcard_creator.utils.strings import normalize_wildcard_name
 from wildcard_creator.favorites import get_favorites_db
@@ -324,10 +325,6 @@ def _build_characters_content():
 
     _wildcard_dirs, _wildcard_dir_map = _discover_wildcard_dirs()
 
-    gr.Markdown(
-        f"### Browse {_total:,} canonical character variations\n"
-        "Search by character, alias, prompt tag, or work; then choose a source representation."
-    )
 
     def _load_favorites_initial() -> list[dict]:
         fav_ids: list[int] = []
@@ -502,199 +499,198 @@ def _build_characters_content():
     _initial_recent_df = [[r.get("name", ""), r.get("series", "") or "", r.get("source", "danbooru"), str(r.get("rank", ""))] for r in _initial_recent]
     _initial_recent_gallery = _render_initial_recent_gallery(_initial_recent)
 
-    with gr.Row(elem_id="sdcf_character_search_controls", equal_height=True):
-        with gr.Column(scale=3, min_width=220):
-            char_search = gr.Textbox(
-                label="Search",
-                placeholder="e.g. miku, saber, blue hair…",
-                lines=1,
-                interactive=_populated,
-                elem_id="sdcf_char_search"
-            )
-        with gr.Column(scale=2, min_width=180):
-            char_series = gr.Dropdown(
-                label="Franchise / Work",
-                choices=_series_choices,
-                value="All",
-                interactive=True,
-                elem_id="sdcf_char_series"
-            )
-        with gr.Column(scale=2, min_width=180):
-            tag_status_filter = gr.Dropdown(
-                label="Danbooru availability",
-                choices=["All", "Missing Danbooru Tag", "Has Danbooru Tag"],
-                value="All",
-                interactive=True,
-                elem_id="sdcf_tag_status_filter"
-            )
-        btn_char_search = gr.Button(
-            "🔍 Search",
-            variant="primary",
-            size="lg",
-            interactive=_populated,
-            scale=1,
-            min_width=110,
-            elem_id="sdcf_btn_search",
-        )
-        btn_char_clear_search = gr.Button(
-            "✖ Clear Search",
-            size="lg",
-            scale=1,
-            min_width=110,
-            elem_id="sdcf_btn_clear_search",
-        )
-        btn_char_reset = gr.Button(
-            "✖ Clear All",
-            size="lg",
-            scale=1,
-            min_width=110,
-            elem_id="sdcf_btn_clear_all",
-        )
-
-    with gr.Row(elem_id="sdcf_character_filter_controls"):
-        with gr.Column(scale=4, min_width=390):
-            with gr.Row(elem_id="sdcf_source_favorites_group"):
-                with gr.Column(scale=3, min_width=260):
-                    source_filter = gr.Radio(
-                        label="Source",
-                        choices=["all", "danbooru", "e621", "anima"],
-                        value="all",
+    # Layout: the list (search, filters, results) | the character card | the picture. style.css lays the three columns
+    # out by the room there is: side by side, the picture above the card beside the list, or on a phone the list and,
+    # on a tap, the card (javascript/sdcf_layout.js)
+    with gr.Row(elem_id="sdcf_char_layout", elem_classes=["sdcf-layout"]):
+        with gr.Column(min_width=0, elem_classes=["sdcf-col-list"]):
+            with gr.Row(elem_id="sdcf_character_search_controls", elem_classes=["sdcf-searchbar"]):
+                char_search = gr.Textbox(
+                    label="Search",
+                    show_label=False,
+                    placeholder=f"Search {_total:,} characters: name, alias, tag or work",
+                    lines=1,
+                    scale=4,
+                    interactive=_populated,
+                    elem_id="sdcf_char_search"
+                )
+                btn_char_search = gr.Button(
+                    "🔍 Search",
+                    variant="primary",
+                    interactive=_populated,
+                    scale=1,
+                    min_width=90,
+                    elem_id="sdcf_btn_search",
+                )
+            with gr.Accordion("Filters", open=False, elem_id="sdcf_character_filter_controls", elem_classes=["sdcf-filters"]):
+                char_series = gr.Dropdown(
+                    label="Franchise / Work",
+                    choices=_series_choices,
+                    value="All",
+                    interactive=True,
+                    elem_id="sdcf_char_series"
+                )
+                source_filter = gr.Radio(
+                    label="Source",
+                    choices=["all", "danbooru", "e621", "anima"],
+                    value="all",
+                    interactive=True,
+                    elem_id="sdcf_source_filter"
+                )
+                with gr.Row():
+                    tag_status_filter = gr.Dropdown(
+                        label="Danbooru availability",
+                        choices=["All", "Missing Danbooru Tag", "Has Danbooru Tag"],
+                        value="All",
                         interactive=True,
-                        elem_id="sdcf_source_filter"
+                        min_width=160,
+                        elem_id="sdcf_tag_status_filter"
                     )
-                with gr.Column(scale=1, min_width=130):
-                    favorites_only = gr.Checkbox(
-                        label="❤️ Favorites Only",
-                        value=False,
+                    exclusive_filter = gr.Dropdown(
+                        label="Availability",
+                        choices=[
+                            "All",
+                            "Reviewed exclusive",
+                            "Danbooru only",
+                            "e621 only",
+                            "Anima only",
+                            "Multiple sources",
+                        ],
+                        value="All",
                         interactive=True,
-                        elem_id="sdcf_favorites_only_chk",
+                        min_width=160,
+                        elem_id="sdcf_exclusive_filter",
                     )
-        with gr.Column(scale=2, min_width=190):
-            exclusive_filter = gr.Dropdown(
-                label="Availability",
-                choices=[
-                    "All",
-                    "Reviewed exclusive",
-                    "Danbooru only",
-                    "e621 only",
-                    "Anima only",
-                    "Multiple sources",
-                ],
-                value="All",
-                interactive=True,
-                elem_id="sdcf_exclusive_filter",
-            )
-        with gr.Column(scale=3, min_width=240):
-            recent_searches = gr.Dropdown(
-                label="Recent Searches",
-                choices=get_search_history_db().get_all(),
-                value=None,
-                interactive=True,
-                elem_id="sdcf_recent_searches"
-            )
+                favorites_only = gr.Checkbox(
+                    label="❤️ Favorites Only",
+                    value=False,
+                    interactive=True,
+                    elem_id="sdcf_favorites_only_chk",
+                )
+                recent_searches = gr.Dropdown(
+                    label="Recent Searches",
+                    choices=get_search_history_db().get_all(),
+                    value=None,
+                    interactive=True,
+                    elem_id="sdcf_recent_searches"
+                )
+                with gr.Row():
+                    btn_char_clear_search = gr.Button(
+                        "✖ Clear Search",
+                        size="sm",
+                        elem_id="sdcf_btn_clear_search",
+                    )
+                    btn_char_reset = gr.Button(
+                        "✖ Clear All",
+                        size="sm",
+                        elem_id="sdcf_btn_clear_all",
+                    )
 
-    current_page_state = gr.State(1)
-    total_pages_state = gr.State(1)
+            current_page_state = gr.State(1)
+            total_pages_state = gr.State(1)
 
-    # Results Area
-    with gr.Tabs():
-        with gr.Tab("🔍 Search Results", id="tab_search"):
-            with gr.Tabs():
-                with gr.Tab("List View", id="tab_list"):
-                    char_results = gr.Dataframe(
-                        headers=["name", "series", "source", "rank"],
-                        datatype=["str", "str", "str", "number"],
-                        label="Results",
-                        interactive=False,
-                        wrap=False,
-                        line_breaks=False,
-                        height=600,
-                        row_count=(30, "fixed"),
-                        elem_id="sdcf_char_results",
-                    )
-                with gr.Tab("Gallery View", id="tab_gallery"):
-                    char_gallery = gr.HTML(
-                        value="<div id='sdcf_char_gallery_html' class='sdcf-char-gallery'><div class='civmodellist'></div></div>",
-                        label="Results",
-                        elem_id="sdcf_char_gallery_html",
-                    )
-                    gallery_click_idx = gr.Textbox(value="-1", visible=False, elem_id="sdcf_gallery_click_idx")
-            
-            with gr.Row():
-                with gr.Column(scale=4):
-                    pass # spacer
-                with gr.Column(scale=1, min_width=100):
-                    btn_prev_page_bot = gr.Button("◀ Prev", interactive=True)
-                with gr.Column(scale=1, min_width=120):
-                    with gr.Row():
+            # Results Area
+            with gr.Tabs(elem_classes=["sdcf-result-tabs"]):
+                with gr.Tab("🔍 Results", id="tab_search"):
+                    with gr.Tabs(elem_classes=["sdcf-view-tabs"]):
+                        with gr.Tab("List", id="tab_list"):
+                            char_results = gr.Dataframe(
+                                headers=["name", "series", "source", "rank"],
+                                datatype=["str", "str", "str", "number"],
+                                show_label=False,
+                                interactive=False,
+                                wrap=False,
+                                line_breaks=False,
+                                height=600,
+                                row_count=(30, "fixed"),
+                                elem_id="sdcf_char_results",
+                                elem_classes=["sdcf-list-df"],
+                            )
+                        with gr.Tab("Gallery", id="tab_gallery"):
+                            char_gallery = gr.HTML(
+                                value="<div id='sdcf_char_gallery_html' class='sdcf-char-gallery'><div class='civmodellist'></div></div>",
+                                label="Results",
+                                elem_id="sdcf_char_gallery_html",
+                            )
+                            gallery_click_idx = gr.Textbox(value="-1", visible=False, elem_id="sdcf_gallery_click_idx")
+
+                    with gr.Row(elem_classes=["sdcf-pager"]):
+                        btn_prev_page_bot = gr.Button("◀", interactive=True, size="sm", min_width=40)
                         page_jump_bot = gr.Number(value=1, label="Page", precision=0, show_label=False, min_width=50)
-                    page_indicator_bot = gr.Markdown("<div style='text-align: center; margin-top: 8px;'>Page 1 of 1</div>")
-                with gr.Column(scale=1, min_width=100):
-                    btn_next_page_bot = gr.Button("Next ▶", interactive=True)
+                        page_indicator_bot = gr.Markdown("<div style='text-align: center; margin-top: 8px;'>Page 1 of 1</div>")
+                        btn_next_page_bot = gr.Button("▶", interactive=True, size="sm", min_width=40)
 
-        with gr.Tab("🕒 Recently Viewed", id="tab_recent"):
-            recent_page_state = gr.State(1)
-            with gr.Row():
-                recent_save_session = gr.Checkbox(label="Save between sessions", value=True)
-                btn_clear_recent = gr.Button("🗑️ Clear History", size="sm")
-            with gr.Tabs():
-                with gr.Tab("List View", id="tab_recent_list"):
-                    recent_results_df = gr.Dataframe(
-                        headers=["name", "series", "source", "rank"],
-                        datatype=["str", "str", "str", "number"],
-                        value=_initial_recent_df,
-                        interactive=False,
-                        wrap=False,
-                        line_breaks=False,
-                        height=600,
-                        row_count=(30, "fixed"),
-                    )
-                with gr.Tab("Gallery View", id="tab_recent_gallery"):
-                    recent_html = gr.HTML(value=_initial_recent_gallery)
-            recent_select_idx = gr.Textbox(value="-1", visible=False, elem_id="sdcf_recent_select_idx")
-            with gr.Row():
-                with gr.Column(scale=4):
-                    pass # spacer
-                with gr.Column(scale=1, min_width=100):
-                    btn_prev_recent = gr.Button("◀ Prev", interactive=True)
-                with gr.Column(scale=1, min_width=120):
-                    page_indicator_recent = gr.Markdown("<div style='text-align: center; margin-top: 8px;'>Page 1 of 1</div>")
-                with gr.Column(scale=1, min_width=100):
-                    btn_next_recent = gr.Button("Next ▶", interactive=True)
+                with gr.Tab("🕒 Recent", id="tab_recent"):
+                    recent_page_state = gr.State(1)
+                    with gr.Row():
+                        recent_save_session = gr.Checkbox(label="Save between sessions", value=True)
+                        btn_clear_recent = gr.Button("🗑️ Clear History", size="sm")
+                    with gr.Tabs(elem_classes=["sdcf-view-tabs"]):
+                        with gr.Tab("List", id="tab_recent_list"):
+                            recent_results_df = gr.Dataframe(
+                                headers=["name", "series", "source", "rank"],
+                                datatype=["str", "str", "str", "number"],
+                                value=_initial_recent_df,
+                                show_label=False,
+                                interactive=False,
+                                wrap=False,
+                                line_breaks=False,
+                                height=600,
+                                row_count=(30, "fixed"),
+                                elem_classes=["sdcf-list-df"],
+                            )
+                        with gr.Tab("Gallery", id="tab_recent_gallery"):
+                            recent_html = gr.HTML(value=_initial_recent_gallery)
+                    recent_select_idx = gr.Textbox(value="-1", visible=False, elem_id="sdcf_recent_select_idx")
+                    with gr.Row(elem_classes=["sdcf-pager"]):
+                        btn_prev_recent = gr.Button("◀", interactive=True, size="sm", min_width=40)
+                        page_indicator_recent = gr.Markdown("<div style='text-align: center; margin-top: 8px;'>Page 1 of 1</div>")
+                        btn_next_recent = gr.Button("▶", interactive=True, size="sm", min_width=40)
 
-        with gr.Tab("❤️ Favorites", id="tab_favorites"):
-            # Hidden trigger used for automatic initial load and internal refreshes.
-            btn_refresh_favs = gr.Button("↻ Refresh Favorites", visible=True, elem_id="sdcf_fav_refresh_btn", elem_classes=["sdcf-hidden-trigger"])
-            with gr.Tabs():
-                with gr.Tab("List View", id="tab_fav_list"):
-                    fav_results_df = gr.Dataframe(
-                        headers=["name", "series", "source", "rank"],
-                        datatype=["str", "str", "str", "number"],
-                        value=_initial_favorites_df,
-                        interactive=False,
-                        wrap=False,
-                        line_breaks=False,
-                        height=600,
-                        row_count=(30, "fixed"),
-                    )
-                with gr.Tab("Gallery View", id="tab_fav_gallery"):
-                    fav_html = gr.HTML(value=_initial_favorites_gallery)
-            fav_select_idx = gr.Textbox(value="-1", visible=False, elem_id="sdcf_fav_select_idx")
+                with gr.Tab("❤️ Favorites", id="tab_favorites"):
+                    # Hidden trigger used for automatic initial load and internal refreshes.
+                    btn_refresh_favs = gr.Button("↻ Refresh Favorites", visible=True, elem_id="sdcf_fav_refresh_btn", elem_classes=["sdcf-hidden-trigger"])
+                    with gr.Tabs(elem_classes=["sdcf-view-tabs"]):
+                        with gr.Tab("List", id="tab_fav_list"):
+                            fav_results_df = gr.Dataframe(
+                                headers=["name", "series", "source", "rank"],
+                                datatype=["str", "str", "str", "number"],
+                                value=_initial_favorites_df,
+                                show_label=False,
+                                interactive=False,
+                                wrap=False,
+                                line_breaks=False,
+                                height=600,
+                                row_count=(30, "fixed"),
+                                elem_classes=["sdcf-list-df"],
+                            )
+                        with gr.Tab("Gallery", id="tab_fav_gallery"):
+                            fav_html = gr.HTML(value=_initial_favorites_gallery)
+                    fav_select_idx = gr.Textbox(value="-1", visible=False, elem_id="sdcf_fav_select_idx")
 
-    char_results_state = gr.State([])  # full result list (with tags/image_url)
-    recent_chars_state = gr.State(_initial_recent)   # list of {name, series, id, tags, danbooru_tag, image_url}
-    fav_chars_state = gr.State(_initial_favorites)      # list for favorites
+            char_results_state = gr.State([])  # full result list (with tags/image_url)
+            recent_chars_state = gr.State(_initial_recent)   # list of {name, series, id, tags, danbooru_tag, image_url}
+            fav_chars_state = gr.State(_initial_favorites)      # list for favorites
 
-    gr.Markdown("---\n*Click a row above to load the character card.*")
-
-    # Character card
-    with gr.Row():
-        with gr.Column(scale=2):
-            char_name_out = gr.Textbox(label="Character", interactive=False, lines=1)
+        # Character card
+        with gr.Column(min_width=0, elem_classes=["sdcf-col-card"]):
+            with gr.Row(elem_classes=["sdcf-card-head"]):
+                char_name_out = gr.Textbox(
+                    label="Character",
+                    show_label=False,
+                    placeholder="Pick a character from the list",
+                    interactive=False,
+                    lines=1,
+                    scale=4,
+                    elem_id="sdcf_char_name",
+                )
+                btn_favorite_toggle = gr.Button("🤍 Favorite", size="sm", scale=1, min_width=96, elem_id="sdcf_btn_favorite")
             char_series_out = gr.Textbox(
                 label="Franchise / Work",
+                show_label=False,
                 interactive=False,
                 lines=1,
+                elem_id="sdcf_char_series_out",
             )
             representation_source = gr.Radio(
                 label="Representation source",
@@ -704,59 +700,72 @@ def _build_characters_content():
                 visible=False,
                 elem_id="sdcf_representation_source",
             )
-            char_danbooru_tag_out = gr.Textbox(
-                label="Canonical tag / trigger",
-                lines=1,
-                interactive=True,
-                placeholder="e.g. rosalina (mario)",
-            )
             char_tags_out = gr.Textbox(label="Prompt tags", lines=4, interactive=True, elem_id="char_finder_tags_out")
-            with gr.Row():
+            with gr.Row(elem_classes=["sdcf-actions"]):
                 btn_char_send = gr.Button("➡️ Send to Generate", variant="primary", size="lg")
-                btn_char_add = gr.Button("➕ Add to txt2img", size="lg")
-            with gr.Row():
-                btn_char_copy = gr.Button("📋 Copy Tags", size="lg")
-                btn_char_save_prompt = gr.Button("💾 Save prompt", size="lg")
-                btn_char_reset_prompt = gr.Button("↩ Source prompt", size="lg")
-            with gr.Row():
-                btn_char_save_tag = gr.Button("💾 Save lookup tag", size="lg")
-                btn_favorite_toggle = gr.Button("🤍 Favorite", size="lg")
+                btn_char_add = gr.Button(f"➕ Add to {layout.target()}", size="lg")
+            with gr.Row(elem_classes=["sdcf-secondary-actions"]):
+                btn_char_copy = gr.Button("📋 Copy Tags", size="sm")
+                btn_char_save_prompt = gr.Button("💾 Save prompt", size="sm")
+                btn_char_reset_prompt = gr.Button("↩ Source prompt", size="sm")
             char_selected_id = gr.State(None)
             char_selected_state = gr.State({})
-            char_send_status = gr.Textbox(visible=True, interactive=False, label="Status")
+            char_send_status = gr.Textbox(visible=True, interactive=False, show_label=False, label="Status",
+                                          elem_classes=["sdcf-status"])
 
-            with gr.Row():
-                wildcard_name = gr.Textbox(
-                    label="Wildcard name (.txt)",
-                    placeholder="e.g. sakura_street_fighter",
-                    lines=1,
-                )
-                wildcard_target_dir = gr.Dropdown(
-                    label="Target wildcards folder",
-                    choices=_wildcard_dirs,
-                    value=_wildcard_dirs[0] if _wildcard_dirs else None,
-                    interactive=len(_wildcard_dirs) > 1,
-                    visible=len(_wildcard_dirs) > 1,
-                )
-                btn_export_wildcard_txt = gr.Button("💾 Save TXT wildcard")
-            wildcard_dir_map_state = gr.State(_wildcard_dir_map)
-        with gr.Column(scale=1, min_width=360):
+            with gr.Accordion("Extra tags (Danbooru)", open=False, elem_classes=["sdcf-card-section"]):
+                with gr.Row():
+                    btn_extra_fetch = gr.Button("⬇️ Fetch live tags", variant="secondary")
+                    btn_extra_apply = gr.Button("✅ Apply extras", variant="secondary")
+
+                extra_tag_character = gr.CheckboxGroup(label="Character", choices=[], interactive=True, visible=False)
+                extra_tag_copyright = gr.CheckboxGroup(label="Copyright/Series", choices=[], interactive=True, visible=False)
+                extra_tag_general = gr.CheckboxGroup(label="General", choices=[], interactive=True, visible=False)
+                extra_tag_artist = gr.CheckboxGroup(label="Artist", choices=[], interactive=True, visible=False)
+                extra_tag_meta = gr.CheckboxGroup(label="Meta", choices=[], interactive=True, visible=False)
+                extra_tags_meta = gr.State({})
+
+            with gr.Accordion("Advanced", open=False, elem_classes=["sdcf-card-section"]):
+                with gr.Row():
+                    char_danbooru_tag_out = gr.Textbox(
+                        label="Canonical tag / trigger",
+                        lines=1,
+                        interactive=True,
+                        scale=3,
+                        placeholder="e.g. rosalina (mario)",
+                    )
+                    btn_char_save_tag = gr.Button("💾 Save lookup tag", size="sm", scale=1, min_width=120)
+                with gr.Row():
+                    wildcard_name = gr.Textbox(
+                        label="Wildcard name (.txt)",
+                        placeholder="e.g. sakura_street_fighter",
+                        lines=1,
+                    )
+                    wildcard_target_dir = gr.Dropdown(
+                        label="Target wildcards folder",
+                        choices=_wildcard_dirs,
+                        value=_wildcard_dirs[0] if _wildcard_dirs else None,
+                        interactive=len(_wildcard_dirs) > 1,
+                        visible=len(_wildcard_dirs) > 1,
+                    )
+                    btn_export_wildcard_txt = gr.Button("💾 Save TXT wildcard")
+                wildcard_dir_map_state = gr.State(_wildcard_dir_map)
+
+        with gr.Column(min_width=0, elem_classes=["sdcf-col-image"]):
+            # on a phone: back to the list, and the character before or after the selected one
+            gr.HTML(
+                "<div class='sdcf-mobile-nav'>"
+                "<button type='button' class='sdcf-back'>← Results</button>"
+                "<span class='sdcf-step'><button type='button' class='sdcf-prev' aria-label='Previous character'>‹</button>"
+                "<button type='button' class='sdcf-next' aria-label='Next character'>›</button></span>"
+                "</div>",
+                elem_classes=["sdcf-mobile-nav-wrap"],
+            )
             char_image = gr.HTML(
                 value="<div class='sdcf-preview-empty'>No preview</div>",
                 label="Preview",
                 elem_id="sdcf_char_preview",
             )
-            gr.Markdown("### Extra Tags (Danbooru)", elem_classes=["sdcf-small-header"])
-            with gr.Row():
-                btn_extra_fetch = gr.Button("⬇️ Fetch live tags", variant="secondary")
-                btn_extra_apply = gr.Button("✅ Apply extras", variant="secondary")
-            
-            extra_tag_character = gr.CheckboxGroup(label="Character", choices=[], interactive=True, visible=False)
-            extra_tag_copyright = gr.CheckboxGroup(label="Copyright/Series", choices=[], interactive=True, visible=False)
-            extra_tag_general = gr.CheckboxGroup(label="General", choices=[], interactive=True, visible=False)
-            extra_tag_artist = gr.CheckboxGroup(label="Artist", choices=[], interactive=True, visible=False)
-            extra_tag_meta = gr.CheckboxGroup(label="Meta", choices=[], interactive=True, visible=False)
-            extra_tags_meta = gr.State({})
 
     # ----- Events -----
 
@@ -1752,8 +1761,8 @@ def _build_characters_content():
         if not tags:
             return gr.update(value="⚠️ No tags to add")
         if deduplicate_enabled:
-            return gr.update(value="✅ Added to txt2img (dedupe on)")
-        return gr.update(value="✅ Added to txt2img")
+            return gr.update(value=f"✅ Added to {layout.target()} (dedupe on)")
+        return gr.update(value=f"✅ Added to {layout.target()}")
 
     def do_export_wildcard_txt(name: str, tags: str, target_dir: str, dir_map: dict[str, str]):
         safe = _normalize_wildcard_name(name)
@@ -1779,7 +1788,7 @@ def _build_characters_content():
     def do_send_to_generate(tags):
         if not tags:
             return gr.update(value="⚠️ No tags to send")
-        return gr.update(value="✅ Sent to txt2img")
+        return gr.update(value=f"✅ Sent to {layout.target()}")
 
     def do_copy_tags(tags):
         if not tags:
@@ -2105,12 +2114,12 @@ def _build_characters_content():
                     }
                 }
             };
-            const promptEl = gradioApp().querySelector('#txt2img_prompt textarea');
+            const promptEl = (window.sdcfPromptField ? window.sdcfPromptField() : gradioApp().querySelector('#txt2img_prompt textarea'));
             if (promptEl && tags) {
                 promptEl.value = tags;
                 promptEl.dispatchEvent(new Event('input', {bubbles: true}));
                 promptEl.dispatchEvent(new Event('change', {bubbles: true}));
-                switchToTab('txt2img');
+                if (!(window.sdcfInExtraNetworks && window.sdcfInExtraNetworks())) switchToTab('txt2img');
             }
             return [tags];
         }""")
@@ -2135,7 +2144,7 @@ def _build_characters_content():
                     }
                 }
             };
-            const promptEl = gradioApp().querySelector('#txt2img_prompt textarea');
+            const promptEl = (window.sdcfPromptField ? window.sdcfPromptField() : gradioApp().querySelector('#txt2img_prompt textarea'));
             if (!promptEl || !tags) return [tags];
 
             const dedupeOn = !(deduplicateEnabled === false || deduplicateEnabled === 'false' || deduplicateEnabled === 0 || deduplicateEnabled === '0');
@@ -2145,7 +2154,7 @@ def _build_characters_content():
                 promptEl.value = current ? `${current}, ${tags}` : tags;
                 promptEl.dispatchEvent(new Event('input', {bubbles: true}));
                 promptEl.dispatchEvent(new Event('change', {bubbles: true}));
-                switchToTab('txt2img');
+                if (!(window.sdcfInExtraNetworks && window.sdcfInExtraNetworks())) switchToTab('txt2img');
                 return [tags];
             }
 
@@ -2165,7 +2174,7 @@ def _build_characters_content():
             promptEl.value = existing.join(', ');
             promptEl.dispatchEvent(new Event('input', {bubbles: true}));
             promptEl.dispatchEvent(new Event('change', {bubbles: true}));
-            switchToTab('txt2img');
+            if (!(window.sdcfInExtraNetworks && window.sdcfInExtraNetworks())) switchToTab('txt2img');
             return [tags];
         }""")
     )
