@@ -6,7 +6,7 @@
 
 [![SD WebUI](https://img.shields.io/badge/SD_WebUI-A1111%20%7C%20Forge-blue)](https://github.com/AUTOMATIC1111/stable-diffusion-webui)
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
-[![Version](https://img.shields.io/badge/Version-0.7.1-brightgreen)](https://github.com/eduardoabreu81/sd-character-finder)
+[![Version](https://img.shields.io/badge/Version-0.8.0-brightgreen)](https://github.com/eduardoabreu81/sd-character-finder)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 > **Extension for [Stable Diffusion WebUI](https://github.com/AUTOMATIC1111/stable-diffusion-webui) and [Forge](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)**
@@ -101,6 +101,14 @@ validation on later updates.
 
 ## 🆕 What's New
 
+### v0.8.0 — New Layout and an Extra Networks Tab
+
+- **List, card and picture side by side** - the results stay on the left, the character card in the middle and the picture on the right, kept in view while the page scrolls; no more scrolling down past the whole list to see who you picked, and back up to pick another
+- **Fits any screen** - three columns on a wide screen; on a medium one, the list beside the picture with the card under it; on a phone, the list, and a tap opens the picture and the card, with **Send** and **Add** fixed at the bottom, **← Results** back to the list where you left it and **‹ ›** to the previous or next character
+- **A tidier list and card** - the list shows the name and the work; the filters, the extra Danbooru tags and the advanced options (lookup tag, wildcard export) stay folded until you open them; the character's name is the card's title, with **Favorite** beside it
+- **Character Finder in Extra Networks** - Settings → SD Character Finder → *Where the Character Finder is*: **Extra Networks** puts it in a **Character Finder** tab after Lora and JSON Builder, in txt2img and img2img; there **Send** and **Add to prompt** write to the prompt of the tab you are in and stay there. **Own tab**, the default, keeps it where it was. Reload UI after the change
+- The **Artists** tab follows the same layout
+
 ### v0.7.1 — Python 3.12+ and MIT License
 
 - **No more warning on Python 3.12+** - the Artist tab no longer prints a `SyntaxWarning` about `\(` when the WebUI starts
@@ -141,6 +149,14 @@ validation on later updates.
 ---
 
 ## 📖 Changelog
+
+### v0.8.0 — New Layout and an Extra Networks Tab
+
+- **List, card and picture side by side** - the results stay on the left, the character card in the middle and the picture on the right, kept in view while the page scrolls; no more scrolling down past the whole list to see who you picked, and back up to pick another
+- **Fits any screen** - three columns on a wide screen; on a medium one, the list beside the picture with the card under it; on a phone, the list, and a tap opens the picture and the card, with **Send** and **Add** fixed at the bottom, **← Results** back to the list where you left it and **‹ ›** to the previous or next character
+- **A tidier list and card** - the list shows the name and the work; the filters, the extra Danbooru tags and the advanced options (lookup tag, wildcard export) stay folded until you open them; the character's name is the card's title, with **Favorite** beside it
+- **Character Finder in Extra Networks** - Settings → SD Character Finder → *Where the Character Finder is*: **Extra Networks** puts it in a **Character Finder** tab after Lora and JSON Builder, in txt2img and img2img; there **Send** and **Add to prompt** write to the prompt of the tab you are in and stay there. **Own tab**, the default, keeps it where it was. Reload UI after the change
+- The **Artists** tab follows the same layout
 
 ### v0.7.1 — Python 3.12+ and MIT License
 
