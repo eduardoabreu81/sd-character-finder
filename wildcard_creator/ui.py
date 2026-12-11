@@ -1798,7 +1798,7 @@ def _build_characters_content():
     btn_char_search.click(
         search_first_page,
         inputs=[char_search, char_series, tag_status_filter, source_filter, exclusive_filter, favorites_only, recent_chars_state, recent_page_state],
-        outputs=[char_results, char_gallery, char_results_state, current_page_state, total_pages_state, page_jump_bot, page_indicator_bot, recent_searches, char_image, char_name_out, char_series_out, char_danbooru_tag_out, char_tags_out, char_selected_id, char_send_status, btn_favorite_toggle, representation_source, char_selected_state, recent_chars_state, recent_results_df, recent_html, recent_page_state, page_indicator_recent],
+        outputs=[char_results, char_gallery, char_results_state, current_page_state, total_pages_state, page_jump_bot, page_indicator_bot, recent_searches, char_image, char_name_out, char_series_out, char_danbooru_tag_out, char_tags_out, char_selected_id, wildcard_name, btn_favorite_toggle, representation_source, char_selected_state, recent_chars_state, recent_results_df, recent_html, recent_page_state, page_indicator_recent],
         **get_js_kw("""(query, series, tag_status, source, exclusive, favorites_only, recent_chars, recent_page) => {
             const normalized = (value) => (value || '').toLowerCase().replace(/\\s+/g, '');
             const targetKey = normalized('search results');
@@ -1826,12 +1826,12 @@ def _build_characters_content():
     recent_searches.change(
         load_recent_search,
         inputs=[recent_searches, char_series, tag_status_filter, source_filter, exclusive_filter, favorites_only, recent_chars_state, recent_page_state],
-        outputs=[char_search, char_results, char_gallery, char_results_state, current_page_state, total_pages_state, page_jump_bot, page_indicator_bot, recent_searches, char_image, char_name_out, char_series_out, char_danbooru_tag_out, char_tags_out, char_selected_id, char_send_status, btn_favorite_toggle, representation_source, char_selected_state, recent_chars_state, recent_results_df, recent_html, recent_page_state, page_indicator_recent],
+        outputs=[char_search, char_results, char_gallery, char_results_state, current_page_state, total_pages_state, page_jump_bot, page_indicator_bot, recent_searches, char_image, char_name_out, char_series_out, char_danbooru_tag_out, char_tags_out, char_selected_id, wildcard_name, btn_favorite_toggle, representation_source, char_selected_state, recent_chars_state, recent_results_df, recent_html, recent_page_state, page_indicator_recent],
     )
     char_search.submit(
         search_first_page,
         inputs=[char_search, char_series, tag_status_filter, source_filter, exclusive_filter, favorites_only, recent_chars_state, recent_page_state],
-        outputs=[char_results, char_gallery, char_results_state, current_page_state, total_pages_state, page_jump_bot, page_indicator_bot, recent_searches, char_image, char_name_out, char_series_out, char_danbooru_tag_out, char_tags_out, char_selected_id, char_send_status, btn_favorite_toggle, representation_source, char_selected_state, recent_chars_state, recent_results_df, recent_html, recent_page_state, page_indicator_recent],
+        outputs=[char_results, char_gallery, char_results_state, current_page_state, total_pages_state, page_jump_bot, page_indicator_bot, recent_searches, char_image, char_name_out, char_series_out, char_danbooru_tag_out, char_tags_out, char_selected_id, wildcard_name, btn_favorite_toggle, representation_source, char_selected_state, recent_chars_state, recent_results_df, recent_html, recent_page_state, page_indicator_recent],
         **get_js_kw("""(query, series, tag_status, source, exclusive, favorites_only, recent_chars, recent_page) => {
             const app = (window.gradioApp ? window.gradioApp() : document);
             const results = app.querySelector('#sdcf_char_results');
@@ -1847,23 +1847,34 @@ def _build_characters_content():
     btn_prev_page_bot.click(
         prev_page_action,
         inputs=[char_search, char_series, tag_status_filter, source_filter, exclusive_filter, favorites_only, current_page_state, recent_chars_state, recent_page_state],
-        outputs=[char_results, char_gallery, char_results_state, current_page_state, total_pages_state, page_jump_bot, page_indicator_bot, recent_searches, char_image, char_name_out, char_series_out, char_danbooru_tag_out, char_tags_out, char_selected_id, char_send_status, btn_favorite_toggle, representation_source, char_selected_state, recent_chars_state, recent_results_df, recent_html, recent_page_state, page_indicator_recent],
+        outputs=[char_results, char_gallery, char_results_state, current_page_state, total_pages_state, page_jump_bot, page_indicator_bot, recent_searches, char_image, char_name_out, char_series_out, char_danbooru_tag_out, char_tags_out, char_selected_id, wildcard_name, btn_favorite_toggle, representation_source, char_selected_state, recent_chars_state, recent_results_df, recent_html, recent_page_state, page_indicator_recent],
     )
     btn_next_page_bot.click(
         next_page_action,
         inputs=[char_search, char_series, tag_status_filter, source_filter, exclusive_filter, favorites_only, current_page_state, total_pages_state, recent_chars_state, recent_page_state],
-        outputs=[char_results, char_gallery, char_results_state, current_page_state, total_pages_state, page_jump_bot, page_indicator_bot, recent_searches, char_image, char_name_out, char_series_out, char_danbooru_tag_out, char_tags_out, char_selected_id, char_send_status, btn_favorite_toggle, representation_source, char_selected_state, recent_chars_state, recent_results_df, recent_html, recent_page_state, page_indicator_recent],
+        outputs=[char_results, char_gallery, char_results_state, current_page_state, total_pages_state, page_jump_bot, page_indicator_bot, recent_searches, char_image, char_name_out, char_series_out, char_danbooru_tag_out, char_tags_out, char_selected_id, wildcard_name, btn_favorite_toggle, representation_source, char_selected_state, recent_chars_state, recent_results_df, recent_html, recent_page_state, page_indicator_recent],
     )
     
     page_jump_bot.submit(
         jump_page_action,
         inputs=[char_search, char_series, tag_status_filter, source_filter, exclusive_filter, favorites_only, page_jump_bot, total_pages_state, recent_chars_state, recent_page_state],
-        outputs=[char_results, char_gallery, char_results_state, current_page_state, total_pages_state, page_jump_bot, page_indicator_bot, recent_searches, char_image, char_name_out, char_series_out, char_danbooru_tag_out, char_tags_out, char_selected_id, char_send_status, btn_favorite_toggle, representation_source, char_selected_state, recent_chars_state, recent_results_df, recent_html, recent_page_state, page_indicator_recent],
+        outputs=[char_results, char_gallery, char_results_state, current_page_state, total_pages_state, page_jump_bot, page_indicator_bot, recent_searches, char_image, char_name_out, char_series_out, char_danbooru_tag_out, char_tags_out, char_selected_id, wildcard_name, btn_favorite_toggle, representation_source, char_selected_state, recent_chars_state, recent_results_df, recent_html, recent_page_state, page_indicator_recent],
     )
     btn_char_clear_search.click(
         do_clear_search,
         outputs=[char_search, char_series, tag_status_filter, source_filter, exclusive_filter, favorites_only, recent_searches],
     )
+    # New rows (a search, another page, the recent or favorite list changing): the list scrolls back to its first row.
+    # Gradio 4's table scrolls itself and keeps where it was, so a short list after a long one showed its end
+    _list_to_top_js = """() => {
+        setTimeout(() => {
+            const app = (window.gradioApp ? window.gradioApp() : document);
+            app.querySelectorAll('.sdcf-list-df table').forEach((t) => { t.scrollTop = 0; });
+        }, 50);
+    }"""
+    for _list_df in (char_results, recent_results_df, fav_results_df):
+        _list_df.change(None, None, None, **get_js_kw(_list_to_top_js))
+
     char_results.select(
         on_row_select,
         inputs=[char_results_state, recent_chars_state, recent_save_session, recent_page_state],
