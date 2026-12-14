@@ -6,7 +6,7 @@
 
 [![SD WebUI](https://img.shields.io/badge/SD_WebUI-A1111%20%7C%20Forge%20%7C%20reForge-blue)](https://github.com/AUTOMATIC1111/stable-diffusion-webui)
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
-[![Version](https://img.shields.io/badge/Version-0.8.1-brightgreen)](https://github.com/eduardoabreu81/sd-character-finder)
+[![Version](https://img.shields.io/badge/Version-0.8.2-brightgreen)](https://github.com/eduardoabreu81/sd-character-finder)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 > **Extension for [Stable Diffusion WebUI](https://github.com/AUTOMATIC1111/stable-diffusion-webui), [Forge](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo) and [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)**
@@ -99,6 +99,10 @@ validation on later updates.
 ---
 
 ## 🆕 What's New
+
+### v0.8.2 — Runs On reForge
+
+- **Runs on [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)** - the Results, Recent and Favorites lists keep their 600-pixel height on reForge (Gradio 6), which ignored the old setting and let them grow with every row; A1111, Forge and Forge Neo are unchanged
 
 ### v0.8.1 — Status and List Fixes
 
