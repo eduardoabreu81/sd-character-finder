@@ -35,6 +35,7 @@ from wildcard_creator.catalog_health import (
 )
 from wildcard_creator.character_db import get_character_db
 from wildcard_creator import layout
+from wildcard_creator.gradio_compat import list_height
 from wildcard_creator.danbooru import DanbooruDB
 from wildcard_creator.utils.strings import normalize_wildcard_name
 from wildcard_creator.favorites import get_favorites_db
@@ -601,7 +602,7 @@ def _build_characters_content():
                                 interactive=False,
                                 wrap=False,
                                 line_breaks=False,
-                                height=600,
+                                **list_height(600),
                                 row_count=(30, "fixed"),
                                 elem_id="sdcf_char_results",
                                 elem_classes=["sdcf-list-df"],
@@ -635,7 +636,7 @@ def _build_characters_content():
                                 interactive=False,
                                 wrap=False,
                                 line_breaks=False,
-                                height=600,
+                                **list_height(600),
                                 row_count=(30, "fixed"),
                                 elem_classes=["sdcf-list-df"],
                             )
@@ -660,7 +661,7 @@ def _build_characters_content():
                                 interactive=False,
                                 wrap=False,
                                 line_breaks=False,
-                                height=600,
+                                **list_height(600),
                                 row_count=(30, "fixed"),
                                 elem_classes=["sdcf-list-df"],
                             )

@@ -25,6 +25,7 @@ import requests
 
 from wildcard_creator.artist_db import get_artist_db
 from wildcard_creator import layout
+from wildcard_creator.gradio_compat import list_height
 from wildcard_creator.artist_favorites import get_artist_favorites_db
 
 logger = logging.getLogger(__name__)
@@ -365,7 +366,7 @@ def build_artist_tab():
                                 interactive=False,
                                 wrap=False,
                                 line_breaks=False,
-                                height=600,
+                                **list_height(600),
                                 row_count=(30, "fixed"),
                                 elem_classes=["sdcf-list-df"],
                             )
