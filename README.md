@@ -6,7 +6,7 @@
 
 [![SD WebUI](https://img.shields.io/badge/SD_WebUI-A1111%20%7C%20Forge%20%7C%20reForge-blue)](https://github.com/AUTOMATIC1111/stable-diffusion-webui)
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
-[![Version](https://img.shields.io/badge/Version-0.8.2-brightgreen)](https://github.com/eduardoabreu81/sd-character-finder)
+[![Version](https://img.shields.io/badge/Version-0.8.3-brightgreen)](https://github.com/eduardoabreu81/sd-character-finder)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 > **Extension for [Stable Diffusion WebUI](https://github.com/AUTOMATIC1111/stable-diffusion-webui), [Forge](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo) and [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)**
@@ -100,22 +100,10 @@ validation on later updates.
 
 ## 🆕 What's New
 
-### v0.8.2 — Runs On reForge
+### v0.8.3 - Console Messages On Time
 
-- **Runs on [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)** - the Results, Recent and Favorites lists keep their 600-pixel height on reForge (Gradio 6), which ignored the old setting and let them grow with every row; A1111, Forge and Forge Neo are unchanged
-
-### v0.8.1 — Status and List Fixes
-
-- **Status stays clear after a search** - it showed the wildcard name of the first result (e.g. *frieren*); that name now fills **Wildcard name (.txt)** under Advanced, as when you pick a character
-- **The list starts at the top after a new search** - a short list after a long, scrolled one opened scrolled down, hiding its first results; the same for a new page and the Recent and Favorites lists
-
-### v0.8.0 — New Layout and an Extra Networks Tab
-
-- **List, card and picture side by side** - the results stay on the left, the character card in the middle and the picture on the right, kept in view while the page scrolls; no more scrolling down past the whole list to see who you picked, and back up to pick another
-- **Fits any screen** - three columns on a wide screen; on a medium one, the list beside the picture with the card under it; on a phone, the list, and a tap opens the picture and the card, with **Send** and **Add** fixed at the bottom, **← Results** back to the list where you left it and **‹ ›** to the previous or next character
-- **A tidier list and card** - the list shows the name and the work; the filters, the extra Danbooru tags and the advanced options (lookup tag, wildcard export) stay folded until you open them; the character's name is the card's title, with **Favorite** beside it
-- **Character Finder in Extra Networks** - Settings → SD Character Finder → *Where the Character Finder is*: **Extra Networks** puts it in a **Character Finder** tab after Lora and JSON Builder, in txt2img and img2img; there **Send** and **Add to prompt** write to the prompt of the tab you are in and stay there. **Own tab**, the default, keeps it where it was. Reload UI after the change
-- The **Artists** tab follows the same layout
+- **Console messages show up on time again** - a maintenance script that the WebUI loads at startup took over the console output, so messages like *Running on local URL* could stay hidden until much later; thanks to [@matiasteacher12](https://github.com/matiasteacher12), whose reForge fork found it
+- **Tested on the current [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)** - search, **Send** and **Add** work with its renamed *txt2media* tab
 
 Full version history: [Changelog](https://github.com/eduardoabreu81/sd-character-finder/wiki/Changelog) on the wiki.
 
