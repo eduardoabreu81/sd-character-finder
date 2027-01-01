@@ -57,8 +57,11 @@ from pathlib import Path
 
 import requests
 
-# Force UTF-8 output — prevents cp1252 crash on Windows with Japanese chars
-sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+# Force UTF-8 output — prevents cp1252 crash on Windows with Japanese chars.
+# Command line only: the WebUI imports every file in scripts/ at startup, and there
+# sys.stdout belongs to the server.
+if __name__ == "__main__":
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 
 DB_PATH      = Path(__file__).parent.parent / "data" / "characters.db"
 DANBOORU_API = "https://danbooru.donmai.us"

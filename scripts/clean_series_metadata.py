@@ -3,8 +3,6 @@ import re
 import logging
 from pathlib import Path
 
-# Configuração de logging baseada no projeto
-logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
 logger = logging.getLogger('clean_series')
 
 db_path = Path(__file__).parent.parent / 'data' / 'characters.db'
@@ -97,4 +95,7 @@ def main():
     conn.close()
 
 if __name__ == '__main__':
+    # Command line only: the WebUI imports every file in scripts/ at startup, and there
+    # the root logger belongs to the server.
+    logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
     main()
